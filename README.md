@@ -1,4 +1,6 @@
 ### MapleStory LieDetector
+Since the lie detector challenge is notoriously difficult for players, this lightweight tool provides an easy way to automatically pass the test.
+
 ![LieDetector](LieDetector.png)
 
 
