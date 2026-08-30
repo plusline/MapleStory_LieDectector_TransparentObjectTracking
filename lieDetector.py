@@ -10,6 +10,9 @@ class lieDetector():
     def __init__(self):
         self._locate_game_window()
         
+    def setWindowTitle(self, title):
+        GAME_WINDOW_TITLE = title
+        
     def _locate_game_window(self):
         matching_windows = gw.getWindowsWithTitle(self.GAME_WINDOW_TITLE)
         if not matching_windows:
@@ -156,5 +159,7 @@ class lieDetector():
 
 if __name__ == "__main__":
     ld = lieDetector()
+    #ld.setWindowTitle("新楓之谷：經典版")
+    ld.setWindowTitle("MapleStory Worlds-Artale (繁體中文版)")
     while True:
         ld.follow_white_shape(True)
