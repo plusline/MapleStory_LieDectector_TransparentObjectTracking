@@ -115,7 +115,7 @@ class lieDetector():
 
 
             
-    def checkLieDetector(self, threshold=0.4, debug=False):
+    def checkLieDetector(self, threshold=0.35, debug=False):
         # 讀取模板
         template = cv2.imread("LieDetector.png", cv2.IMREAD_GRAYSCALE)
         h, w = template.shape[:2]
