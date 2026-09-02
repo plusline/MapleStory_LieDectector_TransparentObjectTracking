@@ -47,10 +47,16 @@ class lieDetector():
                 continue
             X, Y, W, H = LieDetector
             
-            
+
+            # 建立 CSRT 參數物件
+            params = cv2.TrackerCSRT_Params()
+            params.use_hog = True
+            params.use_color_names = True
+            params.padding = 2.0
+            params.template_size = 200
             # 初始化追蹤器
             # CSRT (精度高，但速度慢)
-            tracker = cv2.TrackerCSRT_create()
+            tracker = cv2.TrackerCSRT_create(params)
             # KCF (速度快，精度中等)
             #tracker = cv2.TrackerKCF_create()
             # MOSSE (超快，但精度低)
@@ -61,15 +67,15 @@ class lieDetector():
             frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
             hsv = cv2.cvtColor(frame, cv2.COLOR_BGR2HSV)
-            mask = cv2.inRange(hsv, (0,0,250), (0,0,255))
+            mask = cv2.inRange(hsv, (0,0,245), (255,5,255))
 
             contours, _ = cv2.findContours(mask, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
             test = sorted([cv2.contourArea(c) for c in contours])
             print(test[-3:])
             contours = [
                 c for c in contours
-                if 500 < cv2.contourArea(c) < 3000
-                and 0.8 < (cv2.boundingRect(c)[2] / cv2.boundingRect(c)[3]) < 1.2
+                if 250 < cv2.contourArea(c) < 3000
+                and 0.6 < (cv2.boundingRect(c)[2] / cv2.boundingRect(c)[3]) < 1.4
                 ]
 
             print([cv2.contourArea(c) for c in contours])
@@ -88,6 +94,8 @@ class lieDetector():
             while True:
                 screenshot = pyautogui.screenshot(region=(X, Y, W, H))
                 frame = np.array(screenshot)
+                #cv2.imwrite(str(time.time())+".png",frame)
+                
                 frame = cv2.cvtColor(frame, cv2.COLOR_RGB2BGR)
 
                 success, bbox = tracker.update(frame)
@@ -115,7 +123,7 @@ class lieDetector():
 
 
             
-    def checkLieDetector(self, threshold=0.35, debug=False):
+    def checkLieDetector(self, threshold=0.4, debug=False):
         # 讀取模板
         template = cv2.imread("LieDetector.png", cv2.IMREAD_GRAYSCALE)
         h, w = template.shape[:2]
@@ -134,8 +142,7 @@ class lieDetector():
         # 找到最佳匹配位置
         min_val, max_val, min_loc, max_loc = cv2.minMaxLoc(result)
 
-        if debug:
-            print("confidence: ", max_val)
+        print("confidence: ", max_val)
 
         # 判斷是否夠相似
         if max_val >= threshold:
@@ -151,7 +158,7 @@ class lieDetector():
                 cv2.destroyAllWindows()
 
             # 回傳 bounding box
-            return (top_left[0]+self.window_location["top"], top_left["left"]+self.window_location[1], w, h)
+            return (top_left[0]+self.window_location["top"], top_left[1]+self.window_location["left"], w, h)
         else:
             print("No good match found")
             return None
@@ -162,4 +169,4 @@ if __name__ == "__main__":
     #ld.setWindowTitle("新楓之谷：經典版")
     ld.setWindowTitle("MapleStory Worlds-Artale (繁體中文版)")
     while True:
-        ld.follow_white_shape(True)
+        ld.follow_white_shape(False)
